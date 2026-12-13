@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Va.</title>
+<meta name="claude:search" content="Sitio del estudio de arquitectura villaaurora.arq (Va.). Inicio con un proyecto por pantalla, ficha de cada proyecto, listado con buscador, estudio y contacto. Incluye Casa K, Casa Núcleo, Churra Churra, Contenedor Urbano, Patsy's y Mesa Jardinera. Diseño minimalista en blanco y negro con tipografía sans-serif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    --bg: #ffffff;
+    --fg: #000000;
+    --mute: #9a9a9a;
+    --placeholder: #efefef;
+    --header-h: 110px;
+    --bar-h: 52px;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.4;
+    padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+  }
+  a { color: var(--fg); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    background: var(--bg);
+    z-index: 5;
+    padding: 16px 20px 0;
+  }
+  .logo {
+    font-family: "Montserrat", Arial, sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: -0.5px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+  .logo:hover { text-decoration: none; }
+  nav.main {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding-bottom: 12px;
+  }
+  nav.main a { display: flex; flex-direction: column; }
+  nav.main a span.num { font-size: 15px; }
+  nav.main a.active span.label { text-decoration: underline; text-underline-offset: 3px; }
+
+  .view[hidden] { display: none; }
+
+  /* Home: un proyecto por pantalla, solo imagen */
+  #view-inicio {
+    height: calc(100svh - var(--header-h) - var(--bar-h) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+  }
+  #view-inicio .slide {
+    height: calc(100svh - var(--header-h) - var(--bar-h) - env(safe-area-inset-bottom, 0px));
+    scroll-snap-align: start;
+    display: block;
+    padding: 0 20px 20px;
+  }
+  #view-inicio .slide .img {
+    width: 100%;
+    height: 100%;
+    background: var(--placeholder);
+    overflow: hidden;
+  }
+  #view-inicio .slide .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Listado de proyectos */
+  .wrap { padding: 24px 20px 40px; }
+  .title {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    margin: 0 0 24px;
+  }
+  .search { margin: 0 0 32px 28px; max-width: 340px; }
+  .search input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--fg);
+    padding: 8px 0;
+    font: inherit;
+    font-size: 17px;
+    background: transparent;
+    outline: none;
+    border-radius: 0;
+  }
+  .search input::placeholder { color: var(--mute); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px 16px;
+  }
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: repeat(3, 1fr); gap: 48px 28px; }
+  }
+  .card .img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    background: var(--placeholder);
+    overflow: hidden;
+  }
+  .card .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .name { display: block; margin-top: 10px; font-size: 16px; }
+  .empty { margin-left: 28px; color: var(--mute); }
+
+  /* Ficha de proyecto */
+  .ficha { padding: 24px 20px 40px; }
+  .ficha .back {
+    display: inline-block;
+    margin-bottom: 24px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--fg);
+  }
+  .ficha .foto {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    background: var(--placeholder);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .ficha .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ficha h1 { font-size: 17px; font-weight: 400; margin: 0 0 12px 28px; }
+  .ficha p { margin: 0 0 14px 28px; max-width: 560px; }
+
+  /* Textos simples */
+  .plain { padding: 24px 20px 40px; }
+  .plain .row { display: grid; grid-template-columns: 28px 1fr; }
+  .plain .dim { color: var(--mute); }
+
+  /* Barra inferior fija, como en la referencia */
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--bg);
+    border-top: 1px solid var(--fg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 20px;
+    padding-right: 20px;
+    font-size: 16px;
+    z-index: 10;
+  }
+  .bottom-bar a { color: var(--fg); }
+  .bottom-bar .dim { color: var(--mute); }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#inicio">Va.</a>
+  <nav class="main">
+    <a href="#inicio" data-nav="inicio"><span class="num">A</span><span class="label">Inicio</span></a>
+    <a href="#proyectos" data-nav="proyectos"><span class="num">1</span><span class="label">Proyectos</span></a>
+    <a href="#estudio" data-nav="estudio"><span class="num">2</span><span class="label">Estudio</span></a>
+    <a href="#contacto" data-nav="contacto"><span class="num">3</span><span class="label">Contacto</span></a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- INICIO: un proyecto por pantalla, solo imagen. Tocar abre la ficha. -->
+  <section class="view" id="view-inicio" data-view="inicio">
+    <a class="slide" href="#pizzeria-new-york"><div class="img"><img src="img/pizzeria-pizzeria-2-fachada-garage.png" alt="Patsy's"></div></a>
+    <a class="slide" href="#gara"><div class="img"><img src="img/gara-gara-2-despues.jpg" alt="Gara"></div></a>
+    <a class="slide" href="#churra-churra"><div class="img"><img src="img/churra-churra-6-foto-mesa.png" alt="Churra Churra"></div></a>
+    <a class="slide" href="#casa-k"><div class="img"><img src="img/casa-k-casa-k-1-render-arboles.png" alt="Casa K"></div></a>
+    <a class="slide" href="#mesa-jardinera"><div class="img"><img src="img/mesa-jardinera-mesa-3-foto.png" alt="Mesa Jardinera"></div></a>
+  </section>
+
+  <!-- PROYECTOS: listado con buscador -->
+  <section class="view" id="view-proyectos" data-view="proyectos" hidden>
+    <div class="wrap">
+      <div class="title"><span>1</span><span>Proyectos</span></div>
+      <div class="search"><input id="buscar" type="search" placeholder="Buscar" aria-label="Buscar proyectos"></div>
+      <div class="grid" id="lista">
+        <a class="card" href="#casa-k" data-nombre="casa k"><div class="img"><img src="img/casa-k-casa-k-1-render-arboles.png" alt="Casa K"></div><span class="name">Casa K</span></a>
+        <a class="card" href="#casa-nucleo" data-nombre="casa núcleo"><div class="img"><img src="img/casa-nucleo-nucleo-5-render-cubierta.png" alt="Casa Núcleo"></div><span class="name">Casa Núcleo</span></a>
+        <a class="card" href="#churra-churra" data-nombre="churra churra"><div class="img"><img src="img/churra-churra-6-foto-mesa.png" alt="Churra Churra"></div><span class="name">Churra Churra</span></a>
+        <a class="card" href="#contenedor-urbano" data-nombre="contenedor urbano"><div class="img"><img src="img/contenedor-urbano-contenedor-1-axo-ventanas.jpg" alt="Contenedor Urbano"></div><span class="name">Contenedor Urbano</span></a>
+        <a class="card" href="#gara" data-nombre="gara"><div class="img"><img src="img/gara-gara-2-despues.jpg" alt="Gara"></div><span class="name">Gara</span></a>
+        <a class="card" href="#pizzeria-new-york" data-nombre="patsy's pizzería new york"><div class="img"><img src="img/pizzeria-pizzeria-2-fachada-garage.png" alt="Patsy's"></div><span class="name">Patsy's</span></a>
+        <a class="card" href="#mesa-jardinera" data-nombre="mesa jardinera"><div class="img"><img src="img/mesa-jardinera-mesa-3-foto.png" alt="Mesa Jardinera"></div><span class="name">Mesa Jardinera</span></a>
+      </div>
+      <p class="empty" id="sin-resultados" hidden>No hay proyectos con ese nombre.</p>
+    </div>
+  </section>
+
+  <!-- FICHAS DE PROYECTO -->
+  <section class="view ficha" id="view-casa-k" data-view="casa-k" hidden>
+    <button class="back" onclick="history.back()">← Volver</button>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/casa-k-casa-k-1-render-arboles.png" alt="Casa K, render" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/casa-k-casa-k-2-render-frente.png" alt="Casa K, fachada" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/casa-k-casa-k-3-render-lateral.png" alt="Casa K, lateral" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/casa-k-casa-k-4-corte-elevacion.jpg" alt="Casa K, corte y elevación" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/casa-k-casa-k-5-axonometria.jpg" alt="Casa K, axonometría" style="width:100%;height:auto;object-fit:contain"></div>
+    <h1>Casa K</h1>
+    <p>Vivienda unipersonal de ladrillo visto, blanco puro y madera, en dos niveles con vista a la montaña. Pérgolas que la abrazan y una gárgola protagonista en el ingreso.</p>
+  </section>
+
+  <section class="view ficha" id="view-casa-nucleo" data-view="casa-nucleo" hidden>
+    <button class="back" onclick="history.back()">← Volver</button>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/casa-nucleo-nucleo-5-render-cubierta.png" alt="Casa Núcleo, cubierta" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/casa-nucleo-nucleo-6-render-interior.png" alt="Casa Núcleo, interior" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/casa-nucleo-nucleo-4-axonometria.png" alt="Casa Núcleo, axonometría" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/casa-nucleo-nucleo-2-planta-baja.png" alt="Casa Núcleo, planta baja" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/casa-nucleo-nucleo-3-planta-alta.png" alt="Casa Núcleo, planta alta" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/casa-nucleo-nucleo-1-bocetos.png" alt="Casa Núcleo, bocetos" style="width:100%;height:auto;object-fit:contain"></div>
+    <h1>Casa Núcleo</h1>
+    <p>Vivienda modular cuadrada que gira en torno a un eje central de hormigón, que funciona como hogar. Cruz metálica estructural, módulos de chapa corredizos, pisos de madera y abertura cenital lineal.</p>
+  </section>
+
+
+
+  <section class="view ficha" id="view-churra-churra" data-view="churra-churra" hidden>
+    <button class="back" onclick="history.back()">← Volver</button>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/churra-churra-6-foto-mesa.png" alt="Churra Churra" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/churra-churra-7-foto-detalle.png" alt="Churra Churra, detalle" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/churra-churra-8-foto-losa.png" alt="Churra Churra, losa" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/churra-churra-9-foto-ladrillos.png" alt="Churra Churra, ladrillos" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/churra-churra-1-axo.jpg" alt="Churra Churra, axonométrica" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/churra-churra-2-alzado-cotas.jpg" alt="Churra Churra, alzado con cotas" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/churra-churra-3-alzado-guardado.jpg" alt="Churra Churra, alzado con guardado" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/churra-churra-4-alzado-plantas.jpg" alt="Churra Churra, alzado en el jardín" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/churra-churra-5-detalle-muro.jpg" alt="Churra Churra, detalle de muro" style="width:100%;height:auto;object-fit:contain"></div>
+    <h1>Churra Churra</h1>
+    <p>Churrasquera pensada para construirse con materiales recuperados: chapa encontrada, hierros en desuso y ladrillo común. Económica, con hiladas cribadas para sumar o quitar estantes según la necesidad de guardado.</p>
+  </section>
+
+  <section class="view ficha" id="view-contenedor-urbano" data-view="contenedor-urbano" hidden>
+    <button class="back" onclick="history.back()">← Volver</button>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/contenedor-urbano-contenedor-1-axo-ventanas.jpg" alt="Contenedor Urbano, axonometría" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/contenedor-urbano-contenedor-2-axo-ventanas-inclinadas.jpg" alt="Contenedor Urbano, axonometría" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/contenedor-urbano-contenedor-3-axo-paneles.jpg" alt="Contenedor Urbano, paneles" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/contenedor-urbano-contenedor-4-seccion-transversal.jpg" alt="Contenedor Urbano, sección transversal" style="width:100%;height:auto;object-fit:contain"></div>
+    <h1>Contenedor Urbano</h1>
+    <p>Refugio temporal de estructura tipo andamio, con paneles sándwich y una ventana plegable para tamizar el sol.</p>
+  </section>
+
+  <section class="view ficha" id="view-pizzeria-new-york" data-view="pizzeria-new-york" hidden>
+    <button class="back" onclick="history.back()">← Volver</button>
+    <p style="margin:0 0 8px 28px;color:var(--mute)">Antes</p>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/pizzeria-pizzeria-1-fachada-patsys.png" alt="Patsy's, fachada antigua" style="width:100%;height:auto;object-fit:contain"></div>
+    <p style="margin:0 0 8px 28px;color:var(--mute)">Después</p>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/pizzeria-pizzeria-2-fachada-garage.png" alt="Patsy's, fachada remodelada" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/patsys-patsys-axonometria.jpg" alt="Patsy's, axonometría" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/pizzeria-pizzeria-4-ticket.png" alt="Pizzería New York, identidad" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/pizzeria-pizzeria-5-stickers.png" alt="Pizzería New York, menú" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/pizzeria-pizzeria-3-identidad.png" alt="Pizzería New York, ticket" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/pizzeria-pizzeria-6-menu.png" alt="Pizzería New York, stickers" style="width:100%;height:auto;object-fit:contain"></div>
+    <h1>Patsy's</h1>
+    <p>Remodelación de una fachada comercial en mal estado, convertida en pizzería de estilo New York.</p>
+  </section>
+
+  <section class="view ficha" id="view-mesa-jardinera" data-view="mesa-jardinera" hidden>
+    <button class="back" onclick="history.back()">← Volver</button>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/mesa-jardinera-mesa-3-foto.png" alt="Mesa Jardinera" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/mesa-jardinera-mesa-5-foto.png" alt="Mesa Jardinera" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/mesa-jardinera-mesa-4-detalle.png" alt="Mesa Jardinera, detalle" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/mesa-jardinera-mesa-1-explosion.jpg" alt="Mesa Jardinera, despiece" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/mesa-jardinera-mesa-2-axonometrica.jpg" alt="Mesa Jardinera, axonométrica" style="width:100%;height:auto;object-fit:contain"></div>
+    <h1>Mesa Jardinera</h1>
+    <p>Mesa construida a partir de materiales recuperados de otro trabajo.</p>
+  </section>
+
+  <section class="view ficha" id="view-gara" data-view="gara" hidden>
+    <button class="back" onclick="history.back()">← Volver</button>
+    <p style="margin:0 0 8px 28px;color:var(--mute)">Antes</p>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/gara-gara-1-antes.jpg" alt="Gara, parada antes" style="width:100%;height:auto;object-fit:contain"></div>
+    <p style="margin:0 0 8px 28px;color:var(--mute)">Después</p>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/gara-gara-2-despues.jpg" alt="Gara, después" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/gara-gara-3-axonometria.jpg" alt="Gara, axonometría" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/gara-gara-4-planta.jpg" alt="Gara, planta" style="width:100%;height:auto;object-fit:contain"></div>
+    <div class="foto" style="aspect-ratio:auto;background:none"><img src="img/gara-gara-5-estructura.jpg" alt="Gara, estructura" style="width:100%;height:auto;object-fit:contain"></div>
+    <h1>Gara</h1>
+    <p>Una garita para una parada de colectivos que no tenía asiento ni sombra. Creamos un artefacto económico, de montaje rápido y fácil, que ofrece sombra y un lugar para sentarse. Su material y su estructura quedan a la vista. Las medidas se ajustan a los formatos de venta de los materiales para reducir el desperdicio.</p>
+  </section>
+
+  <!-- ESTUDIO: pendiente -->
+  <section class="view plain" id="view-estudio" data-view="estudio" hidden>
+    <div class="row"><span>2</span><span>Estudio</span></div>
+    <div style="margin-top:24px; margin-left:28px; max-width:560px">
+      <p>Entendemos la arquitectura como una búsqueda constante. Cada proyecto es una oportunidad para observar, cuestionar y descubrir nuevas posibilidades.</p>
+      <p>No nos define una tipología ni un lenguaje formal determinado, sino la manera en que abordamos cada desafío. Nos interesa comprender las condiciones de partida, reconocer el potencial de cada situación y encontrar respuestas que aporten valor más allá de lo evidente.</p>
+      <p>Creemos en una arquitectura sensible, honesta y coherente. Una arquitectura que encuentra su identidad en la calidad de las ideas y en la precisión de las decisiones que la construyen.</p>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section class="view plain" id="view-contacto" data-view="contacto" hidden>
+    <div class="row"><span>3</span><span>Contacto</span></div>
+    <div style="margin-top:24px; margin-left:28px">
+      <p>Teléfono: 2604-316693</p>
+      <p>Instagram: <a href="https://www.instagram.com/villaaurora.arq/" target="_blank" rel="noopener">@villaaurora.arq</a></p>
+    </div>
+  </section>
+
+</main>
+
+<!-- Barra inferior fija en todas las vistas -->
+<div class="bottom-bar">
+  <a href="#proyectos">Buscar</a>
+  <a href="https://www.instagram.com/villaaurora.arq/" target="_blank" rel="noopener">Instagram</a>
+  <span class="dim">villaaurora.arq</span>
+</div>
+
+<script>
+  // Vistas por hash. Inicio, Proyectos, Estudio, Contacto y una ficha por proyecto.
+  const navs = ["inicio", "proyectos", "estudio", "contacto"];
+  function mostrar() {
+    const h = (location.hash || "#inicio").slice(1);
+    const v = document.querySelector('.view[data-view="' + h + '"]') ? h : "inicio";
+    document.querySelectorAll(".view").forEach(s => s.hidden = s.dataset.view !== v);
+    const activa = navs.includes(v) ? v : "proyectos";
+    document.querySelectorAll("nav.main a").forEach(a => a.classList.toggle("active", a.dataset.nav === activa));
+    window.scrollTo(0, 0);
+    const inicio = document.getElementById("view-inicio");
+    if (inicio && !inicio.hidden) inicio.scrollTop = 0;
+  }
+  window.addEventListener("hashchange", mostrar);
+  mostrar();
+
+  // Buscador del listado
+  const buscar = document.getElementById("buscar");
+  const cards = [...document.querySelectorAll("#lista .card")];
+  const sinRes = document.getElementById("sin-resultados");
+  buscar.addEventListener("input", () => {
+    const q = buscar.value.trim().toLowerCase();
+    let visibles = 0;
+    cards.forEach(c => {
+      const ok = c.dataset.nombre.includes(q);
+      c.style.display = ok ? "" : "none";
+      if (ok) visibles++;
+    });
+    sinRes.hidden = visibles > 0;
+  });
+</script>
+
+</body>
+</html>
